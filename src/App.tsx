@@ -569,7 +569,8 @@ export default function App() {
       {/* Subtle architectural grid overlay */}
       <div aria-hidden="true" className="stage-grid-pattern pointer-events-none absolute inset-0 opacity-60 dark:opacity-50" />
 
-      {/* Top Navigation Bar: strict 3-zone contract */}
+      {/* Top Navigation Bar: shown strictly before spinning */}
+      {!spinning && (
       <header className="print:hidden relative z-20 flex h-16 shrink-0 items-center justify-between gap-8 border-b border-slate-200 bg-white/80 px-5 sm:px-8 backdrop-blur-md dark:border-white/[0.07] dark:bg-[#090D16]/75">
         <a
           href="#stage"
@@ -666,6 +667,7 @@ export default function App() {
           </button>
         </div>
       </header>
+      )}
 
       {/* Main Full-Viewport Draw Stage */}
       <main
@@ -730,69 +732,6 @@ export default function App() {
               : 'w-full'
           }
         >
-          {spinning && mode !== 'knockout' && mode !== 'gridgroup' && mode !== 'wheel' && mode !== 'roulette3d' && (
-            <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-3 backdrop-blur-sm dark:border-white/[0.06] dark:bg-[#080C15]/85">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="font-display text-xs sm:text-sm font-bold text-amber-700 truncate dark:text-amber-300">
-                  {modeLabel[mode]}
-                </span>
-                <span className="text-[11px] font-mono font-semibold text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-400">
-                  {eligibleEntries.length}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                {interactiveMode && (
-                  <button
-                    type="button"
-                    onClick={triggerInteractiveSpace}
-                    className="inline-flex h-7 items-center gap-1.5 rounded-md bg-amber-400 px-3 font-display text-[11px] font-extrabold text-[#090D16] shadow-[0_0_16px_rgba(245,185,66,0.45)] hover:bg-amber-300 animate-pulse whitespace-nowrap mr-1"
-                  >
-                    <span className="rounded bg-[#090D16]/15 px-1 py-0.5 font-mono text-[9px] font-black leading-none">
-                      SPACE
-                    </span>
-                    Stop &amp; Select
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                  aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.12]"
-                >
-                  {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-300" /> : <Moon className="h-3.5 w-3.5 text-slate-700" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSoundEnabled((s) => !s)}
-                  title={soundEnabled ? 'Mute' : 'Unmute'}
-                  aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.12]"
-                >
-                  {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" /> : <VolumeX className="h-3.5 w-3.5 text-slate-400" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void toggleFullscreen()}
-                  title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                  aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.12]"
-                >
-                  {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={cancelDraw}
-                  title="Exit draw"
-                  aria-label="Exit draw"
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-slate-700 hover:bg-rose-100 hover:border-rose-400 hover:text-rose-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-rose-500/25 dark:hover:border-rose-400/40 dark:hover:text-rose-200"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-
           <div className={spinning ? 'flex flex-1 flex-col items-center justify-center w-full h-full min-h-0 overflow-hidden' : 'w-full'}>
             {mode === 'reel' && (
               <SpotlightReel

@@ -1703,67 +1703,8 @@ export function Roulette3D({
           : 'relative h-[460px] sm:h-[540px] w-full overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-lg dark:border-white/10 dark:bg-[#090D16]'
       }
     >
-      {/* Isolated WebGL canvas container (true 0px-chrome fullscreen during Stage 1 rolling) */}
-      <div
-        ref={mountRef}
-        className={
-          spinning && !phase.startsWith('stage1')
-            ? 'absolute inset-x-0 top-[20px] bottom-0'
-            : 'absolute inset-0 h-full w-full'
-        }
-      />
-
-      {/* Top HUD bar: hidden while rolling first draw (hover top edge to reveal); slim 20px otherwise */}
-      {spinning && (
-        <div
-          className={
-            phase === 'stage1_bouncing' || phase === 'stage1_locking'
-              ? 'group fixed inset-x-0 top-0 z-30 h-[28px]'
-              : 'relative z-20 shrink-0'
-          }
-        >
-          <div
-            className={`flex h-[20px] items-center justify-between gap-2 border-b border-slate-300/80 bg-white/95 px-2 leading-none transition-opacity duration-150 dark:border-white/10 dark:bg-[#080C15]/95 ${
-              phase === 'stage1_bouncing' || phase === 'stage1_locking'
-                ? 'opacity-0 group-hover:opacity-100'
-                : 'opacity-100'
-            }`}
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-display text-[10px] font-extrabold tracking-tight text-amber-700 whitespace-nowrap leading-none dark:text-[#FFE600]">
-                {stageLabel}
-              </span>
-              <span className="hidden sm:inline text-[9px] font-mono font-semibold text-slate-600 tabular-nums whitespace-nowrap leading-none dark:text-slate-300">
-                {`${finalists.length}/8`}
-              </span>
-              {!interactive && progressPct > 0 && (
-                <div className="hidden md:block h-1 w-20 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                  <div
-                    className="h-full bg-amber-500 transition-[width] duration-100 dark:bg-[#FFE600]"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1 shrink-0">
-              {interactive && spacePrompt && (
-                <button
-                  type="button"
-                  onClick={onRequestSpace}
-                  className="inline-flex h-[16px] items-center gap-1 rounded-[4px] bg-[#FFE600] px-2 font-display text-[9px] font-black leading-none text-black hover:bg-[#FFF04D] whitespace-nowrap"
-                >
-                  <span className="rounded-[2px] bg-black/15 px-1 font-mono text-[8px] font-black leading-none">
-                    SPACE
-                  </span>
-                  {spacePrompt}
-                </button>
-              )}
-              {stageControls}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Isolated WebGL canvas container (100% edge-to-edge full screen during spin) */}
+      <div ref={mountRef} className="absolute inset-0 h-full w-full" />
 
       {/* Idle label overlay */}
       {!spinning && (

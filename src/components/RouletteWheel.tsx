@@ -744,51 +744,6 @@ export function RouletteWheel({
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden min-h-0">
-      {/* Minimal razor-thin h-10 top bar */}
-      <div className="relative flex h-10 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-3 backdrop-blur-sm dark:border-white/[0.06] dark:bg-[#080C15]/85">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="font-display text-xs sm:text-sm font-bold text-amber-700 truncate tabular-nums dark:text-amber-300">
-            {stageLabel}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          {interactive ? (
-            <>
-              <span className="hidden sm:inline font-mono text-[11px] font-semibold text-slate-600 tabular-nums mr-1 dark:text-slate-400">
-                {(elapsedMs / 1000).toFixed(1)}s
-              </span>
-              {spacePrompt && (
-                <button
-                  type="button"
-                  onClick={() => onRequestSpace?.()}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-md bg-amber-400 px-3 font-display text-[11px] font-extrabold text-[#090D16] shadow-[0_0_16px_rgba(245,185,66,0.45)] hover:bg-amber-300 animate-pulse whitespace-nowrap"
-                >
-                  <span className="rounded bg-[#090D16]/15 px-1 py-0.5 font-mono text-[9px] font-black leading-none">
-                    SPACE
-                  </span>
-                  {spacePrompt}
-                </button>
-              )}
-            </>
-          ) : (
-            <span className="font-mono text-[11px] font-semibold text-slate-700 tabular-nums mr-1 dark:text-slate-300">
-              {(elapsedMs / 1000).toFixed(1)}s/{Math.round(durationMs / 1000)}s
-            </span>
-          )}
-          {stageControls}
-        </div>
-
-        {/* Integrated 2px golden progress line */}
-        <div className="absolute inset-x-0 bottom-0 h-[2px] bg-slate-200 dark:bg-white/[0.06]">
-          <div
-            className={`h-full bg-amber-500 dark:bg-amber-400 ${
-              interactive ? 'w-full opacity-75' : 'transition-[width] duration-75'
-            }`}
-            style={interactive ? undefined : { width: `${progressPct}%` }}
-          />
-        </div>
-      </div>
 
       {/* Full-screen 16:9 3D Wheel arena */}
       <div
