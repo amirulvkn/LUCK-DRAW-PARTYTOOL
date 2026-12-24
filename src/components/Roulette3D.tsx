@@ -488,48 +488,47 @@ export function Roulette3D({
       const total = entries.length;
       const rows = Math.ceil(total / GRID_COLS);
 
-      // Full 16:9 edge-to-edge board matched to exact viewport aspect ratio
+      // Exact full-bleed 16:9 (1920x1080) rectangle filling all sides edge-to-edge
       const rect = container.getBoundingClientRect();
-      const liveW = spinningRef.current ? Math.max(rect.width, window.innerWidth) : rect.width || window.innerWidth;
-      const liveH = spinningRef.current
-        ? Math.max(rect.height, window.innerHeight - 20)
-        : rect.height || window.innerHeight;
-      const viewAspect = Math.max(1.25, Math.min(2.25, liveW / Math.max(1, liveH)));
+      const liveW = spinningRef.current ? window.innerWidth : rect.width || window.innerWidth;
+      const liveH = spinningRef.current ? window.innerHeight : rect.height || window.innerHeight;
+      const viewAspect = Math.max(1.2, Math.min(2.4, liveW / Math.max(1, liveH)));
       camera.aspect = viewAspect;
       camera.updateProjectionMatrix();
+
       const targetBoardW = 16.0;
       const targetBoardD = targetBoardW / viewAspect;
-      const gapX = 0.05;
+      const gapX = 0.04;
       const gapZ = 0.04;
       const tileW = (targetBoardW - (GRID_COLS - 1) * gapX) / GRID_COLS;
-      const maxTileH = tileW * 1.15;
-      const tileH = Math.min(maxTileH, (targetBoardD - (rows - 1) * gapZ) / rows);
+      const tileH = (targetBoardD - (rows - 1) * gapZ) / rows;
 
-      boardWidth = GRID_COLS * tileW + (GRID_COLS - 1) * gapX;
-      boardDepth = rows * tileH + (rows - 1) * gapZ;
-      boardTexW = 256;
-      boardTexH = Math.max(76, Math.min(256, Math.round(256 * (tileH / tileW))));
+      boardWidth = targetBoardW;
+      boardDepth = targetBoardD;
+      // Match texture aspect ratio cleanly at crisp 1080p density
+      boardTexW = 320;
+      boardTexH = Math.max(64, Math.min(320, Math.round(320 * (tileH / tileW))));
 
-      // Sleek minimal tray beneath all tiles
-      const trayGeo = new THREE.BoxGeometry(boardWidth + 0.14, 0.18, boardDepth + 0.14);
+      // Flush dark/slate tray directly underneath the rectangle (zero wasted side margin)
+      const trayGeo = new THREE.BoxGeometry(boardWidth, 0.18, boardDepth);
       const trayMat = new THREE.MeshStandardMaterial({
-        color: isDark ? 0x111726 : 0xcbd5e1,
-        roughness: 0.52,
-        metalness: 0.2,
+        color: isDark ? 0x090d16 : 0xcbd5e1,
+        roughness: 0.55,
+        metalness: 0.18,
       });
       boardFrameMesh = new THREE.Mesh(trayGeo, trayMat);
       boardFrameMesh.position.set(0, 0.09, 0);
       boardFrameMesh.receiveShadow = true;
       boardGroup.add(boardFrameMesh);
 
-      // Thin brass perimeter rim
-      const trimShape = new THREE.BoxGeometry(boardWidth + 0.22, 0.06, boardDepth + 0.22);
+      // Flush brass perimeter base
+      const trimShape = new THREE.BoxGeometry(boardWidth + 0.02, 0.06, boardDepth + 0.02);
       boardTrimMesh = new THREE.Mesh(trimShape, brassMat);
       boardTrimMesh.position.set(0, 0.03, 0);
       boardGroup.add(boardTrimMesh);
 
       sharedTileBaseGeo = new THREE.BoxGeometry(tileW, 0.16, tileH);
-      sharedTileFaceGeo = new THREE.PlaneGeometry(tileW * 0.99, tileH * 0.99);
+      sharedTileFaceGeo = new THREE.PlaneGeometry(tileW, tileH);
 
       const startX = -boardWidth / 2 + tileW / 2;
       const startZ = -boardDepth / 2 + tileH / 2;
@@ -1205,14 +1204,14 @@ export function Roulette3D({
       ballMesh.position.copy(ballPos);
       highlightBoardTile(currentIdx);
 
-      // Snap camera immediately to full 16:9 framing for Stage 1
+      // Snap camera straight down for exact pixel-for-pixel 16:9 (1920x1080) rectangle fill
       const vFov = THREE.MathUtils.degToRad(camera.fov);
       const halfTanV = Math.tan(vFov / 2);
-      const halfTanH = halfTanV * (camera.aspect || 16 / 9);
-      const distV = ((boardDepth + 0.16) * 0.515) / halfTanV;
-      const distH = ((boardWidth + 0.16) * 0.515) / halfTanH;
+      const halfTanH = halfTanV * camera.aspect;
+      const distV = (boardDepth * 0.5) / halfTanV;
+      const distH = (boardWidth * 0.5) / halfTanH;
       const snapDist = Math.max(distV, distH);
-      camera.position.set(0, snapDist * 0.99, snapDist * 0.14);
+      camera.position.set(0, BOARD_TOP_Y + snapDist, 0.001);
       _curLook.set(0, BOARD_TOP_Y, 0);
       camera.lookAt(_curLook);
 
@@ -1568,15 +1567,15 @@ export function Roulette3D({
         if (burstTimer <= 0) burstRing.visible = false;
       }
 
-      // Stage 1 utilizes full 16:9 edge-to-edge frame right below the 20px top bar
+      // Stage 1: straight-down 3D camera so left/right/top/bottom touch exact 1920x1080 (16:9) edges
       if (isStage1Mode()) {
         const vFov = THREE.MathUtils.degToRad(camera.fov);
         const halfTanV = Math.tan(vFov / 2);
         const halfTanH = halfTanV * camera.aspect;
-        const distV = ((boardDepth + 0.16) * 0.515) / halfTanV;
-        const distH = ((boardWidth + 0.16) * 0.515) / halfTanH;
+        const distV = (boardDepth * 0.5) / halfTanV;
+        const distH = (boardWidth * 0.5) / halfTanH;
         const fitDist = Math.max(distV, distH);
-        _camTarget.set(0, fitDist * 0.99, fitDist * 0.14);
+        _camTarget.set(0, BOARD_TOP_Y + fitDist, 0.001);
         _lookTarget.set(0, BOARD_TOP_Y, 0);
       } else if (r2ZoomActive && pocketSets[r2WinnerPocketIdx]) {
         const wp = getPocketWorldPos(r2WinnerPocketIdx, POCKET_MID_R, POCKET_FLOOR_Y + 0.4, _vec3A);
@@ -1704,50 +1703,64 @@ export function Roulette3D({
           : 'relative h-[460px] sm:h-[540px] w-full overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-lg dark:border-white/10 dark:bg-[#090D16]'
       }
     >
-      {/* Isolated WebGL canvas container (pinned cleanly below 20px top bar while spinning) */}
+      {/* Isolated WebGL canvas container (true 0px-chrome fullscreen during Stage 1 rolling) */}
       <div
         ref={mountRef}
         className={
-          spinning
+          spinning && !phase.startsWith('stage1')
             ? 'absolute inset-x-0 top-[20px] bottom-0'
             : 'absolute inset-0 h-full w-full'
         }
       />
 
-      {/* Super-minimal 20px top HUD bar when spinning (no backdrop-filter over WebGL) */}
+      {/* Top HUD bar: hidden while rolling first draw (hover top edge to reveal); slim 20px otherwise */}
       {spinning && (
-        <div className="relative z-20 flex h-[20px] shrink-0 items-center justify-between gap-2 border-b border-slate-300/80 bg-white/95 px-2 leading-none dark:border-white/10 dark:bg-[#080C15]/95">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-display text-[10px] font-extrabold tracking-tight text-amber-700 whitespace-nowrap leading-none dark:text-[#FFE600]">
-              {stageLabel}
-            </span>
-            <span className="hidden sm:inline text-[9px] font-mono font-semibold text-slate-600 tabular-nums whitespace-nowrap leading-none dark:text-slate-300">
-              {phase.startsWith('stage1') ? `${finalists.length}/8` : `${finalists.length}/8`}
-            </span>
-            {!interactive && progressPct > 0 && (
-              <div className="hidden md:block h-1 w-20 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                <div
-                  className="h-full bg-amber-500 transition-[width] duration-100 dark:bg-[#FFE600]"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-            )}
-          </div>
+        <div
+          className={
+            phase === 'stage1_bouncing' || phase === 'stage1_locking'
+              ? 'group fixed inset-x-0 top-0 z-30 h-[28px]'
+              : 'relative z-20 shrink-0'
+          }
+        >
+          <div
+            className={`flex h-[20px] items-center justify-between gap-2 border-b border-slate-300/80 bg-white/95 px-2 leading-none transition-opacity duration-150 dark:border-white/10 dark:bg-[#080C15]/95 ${
+              phase === 'stage1_bouncing' || phase === 'stage1_locking'
+                ? 'opacity-0 group-hover:opacity-100'
+                : 'opacity-100'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-display text-[10px] font-extrabold tracking-tight text-amber-700 whitespace-nowrap leading-none dark:text-[#FFE600]">
+                {stageLabel}
+              </span>
+              <span className="hidden sm:inline text-[9px] font-mono font-semibold text-slate-600 tabular-nums whitespace-nowrap leading-none dark:text-slate-300">
+                {`${finalists.length}/8`}
+              </span>
+              {!interactive && progressPct > 0 && (
+                <div className="hidden md:block h-1 w-20 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                  <div
+                    className="h-full bg-amber-500 transition-[width] duration-100 dark:bg-[#FFE600]"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+              )}
+            </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {interactive && spacePrompt && (
-              <button
-                type="button"
-                onClick={onRequestSpace}
-                className="inline-flex h-[16px] items-center gap-1 rounded-[4px] bg-[#FFE600] px-2 font-display text-[9px] font-black leading-none text-black hover:bg-[#FFF04D] whitespace-nowrap"
-              >
-                <span className="rounded-[2px] bg-black/15 px-1 font-mono text-[8px] font-black leading-none">
-                  SPACE
-                </span>
-                {spacePrompt}
-              </button>
-            )}
-            {stageControls}
+            <div className="flex items-center gap-1 shrink-0">
+              {interactive && spacePrompt && (
+                <button
+                  type="button"
+                  onClick={onRequestSpace}
+                  className="inline-flex h-[16px] items-center gap-1 rounded-[4px] bg-[#FFE600] px-2 font-display text-[9px] font-black leading-none text-black hover:bg-[#FFF04D] whitespace-nowrap"
+                >
+                  <span className="rounded-[2px] bg-black/15 px-1 font-mono text-[8px] font-black leading-none">
+                    SPACE
+                  </span>
+                  {spacePrompt}
+                </button>
+              )}
+              {stageControls}
+            </div>
           </div>
         </div>
       )}
@@ -1764,15 +1777,9 @@ export function Roulette3D({
         </div>
       )}
 
-      {/* Live bouncing ball target readout (only floated compactly at bottom-left during Stage 1 to keep full 16:9 clear) */}
-      {spinning && activeEntry && (
-        <div
-          className={
-            phase.startsWith('stage1')
-              ? 'pointer-events-none absolute top-[24px] left-1/2 z-20 -translate-x-1/2'
-              : 'pointer-events-none relative z-20 flex justify-center pt-2 px-4'
-          }
-        >
+      {/* Live bouncing ball target readout (hidden during Stage 1 rolling to keep 1920x1080 clear) */}
+      {spinning && activeEntry && !phase.startsWith('stage1') && (
+        <div className="pointer-events-none relative z-20 flex justify-center pt-2 px-4">
           <div
             className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1 shadow-md transition-colors duration-100 ${
               championEntry
