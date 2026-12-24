@@ -1,0 +1,6 @@
+{
+  "name": "DrawStage",
+  "description": "Full-screen animated random name selector with unique icons, no-repeat draw pool, exclusions, and bulk entry import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
