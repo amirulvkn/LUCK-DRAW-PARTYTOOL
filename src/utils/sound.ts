@@ -208,6 +208,33 @@ class SoundEngine {
       osc.stop(t + 0.38);
     });
   }
+
+  /** Crisp ceramic roulette ball bounce scaled by jump height/intensity (0 = settle, 1 = high jump) */
+  public playBallBounce(intensity = 0.6) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const clamped = Math.max(0.05, Math.min(1, intensity));
+
+    // Short wood/ceramic clack transient
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const startFreq = 760 + clamped * 680;
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(220 + clamped * 120, now + 0.036);
+
+    const vol = 0.035 + clamped * 0.065;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
 }
 
 export const soundEngine = new SoundEngine();

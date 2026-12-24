@@ -30,7 +30,7 @@ export interface DrawRecord {
   entryCategory: EntryCategory;
 }
 
-export type AnimationMode = 'reel' | 'wheel' | 'grid' | 'gridgroup' | 'knockout';
+export type AnimationMode = 'reel' | 'wheel' | 'roulette3d' | 'grid' | 'gridgroup' | 'knockout';
 
 export type DrawDuration = '10s' | '15s' | '20s';
 
@@ -115,9 +115,9 @@ export const CATEGORY_STYLE: Record<
 
 export const DURATION_MS: Record<
   DrawDuration,
-  { reel: number; wheel: number; grid: number; gridgroupTotal: number; knockoutTotal: number; label: string }
+  { reel: number; wheel: number; roulette3d: number; grid: number; gridgroupTotal: number; knockoutTotal: number; label: string }
 > = {
-  '10s': { reel: 5400, wheel: 9200, grid: 5000, gridgroupTotal: 9700, knockoutTotal: 9700, label: '10s' },
-  '15s': { reel: 8500, wheel: 14000, grid: 8000, gridgroupTotal: 14600, knockoutTotal: 14600, label: '15s' },
-  '20s': { reel: 12000, wheel: 18800, grid: 11200, gridgroupTotal: 19500, knockoutTotal: 19500, label: '20s' },
+  '10s': { reel: 5400, wheel: 9200, roulette3d: 9600, grid: 5000, gridgroupTotal: 9700, knockoutTotal: 9700, label: '10s' },
+  '15s': { reel: 8500, wheel: 14000, roulette3d: 14400, grid: 8000, gridgroupTotal: 14600, knockoutTotal: 14600, label: '15s' },
+  '20s': { reel: 12000, wheel: 18800, roulette3d: 19200, grid: 11200, gridgroupTotal: 19500, knockoutTotal: 19500, label: '20s' },
 };

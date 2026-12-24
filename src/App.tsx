@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CircleDot,
   Dices,
   Layers,
   LayoutGrid,
@@ -29,6 +30,7 @@ import { DEFAULT_ENTRIES } from './data/defaultEntries';
 import { soundEngine } from './utils/sound';
 import { SpotlightReel } from './components/SpotlightReel';
 import { RouletteWheel } from './components/RouletteWheel';
+import { Roulette3D } from './components/Roulette3D';
 import { GridSweep } from './components/GridSweep';
 import { GridGroupSweep } from './components/GridGroupSweep';
 import { GroupKnockout } from './components/GroupKnockout';
@@ -101,6 +103,7 @@ function loadInitialState(): PersistedState {
     const mode: AnimationMode =
       parsed.mode === 'reel' ||
       parsed.mode === 'wheel' ||
+      parsed.mode === 'roulette3d' ||
       parsed.mode === 'grid' ||
       parsed.mode === 'gridgroup' ||
       parsed.mode === 'knockout'
@@ -548,6 +551,7 @@ export default function App() {
   const modeLabel: Record<AnimationMode, string> = {
     reel: 'Spotlight Reel',
     wheel: '3D Wheel (2×5 → 5 → 1)',
+    roulette3d: '3D Roulette (8 → 1)',
     grid: 'Grid Sweep',
     gridgroup: 'Grid-Group Sweep',
     knockout: 'Group Knockout (20 → 4 → 4 → 1)',
@@ -726,7 +730,7 @@ export default function App() {
               : 'w-full'
           }
         >
-          {spinning && mode !== 'knockout' && mode !== 'gridgroup' && mode !== 'wheel' && (
+          {spinning && mode !== 'knockout' && mode !== 'gridgroup' && mode !== 'wheel' && mode !== 'roulette3d' && (
             <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-3 backdrop-blur-sm dark:border-white/[0.06] dark:bg-[#080C15]/85">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-display text-xs sm:text-sm font-bold text-amber-700 truncate dark:text-amber-300">
@@ -850,6 +854,60 @@ export default function App() {
                       className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-slate-100 text-slate-700 hover:bg-rose-100 hover:border-rose-400 hover:text-rose-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-rose-500/25 dark:hover:border-rose-400/40 dark:hover:text-rose-200"
                     >
                       <X className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                }
+              />
+            )}
+            {mode === 'roulette3d' && (
+              <Roulette3D
+                eligible={eligibleEntries}
+                spinning={spinning}
+                winner={pendingWinner}
+                durationMs={DURATION_MS[duration].roulette3d}
+                spinNonce={spinNonce}
+                theme={theme}
+                interactive={interactiveMode}
+                spaceNonce={spaceNonce}
+                onRequestSpace={triggerInteractiveSpace}
+                onSpinComplete={handleSpinComplete}
+                stageControls={
+                  <>
+                    <button
+                      type="button"
+                      onClick={toggleTheme}
+                      title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                      className="flex h-[16px] w-[16px] items-center justify-center rounded-[4px] border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.14]"
+                    >
+                      {theme === 'dark' ? <Sun className="h-2.5 w-2.5 text-amber-300" /> : <Moon className="h-2.5 w-2.5 text-slate-700" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSoundEnabled((s) => !s)}
+                      title={soundEnabled ? 'Mute' : 'Unmute'}
+                      aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                      className="flex h-[16px] w-[16px] items-center justify-center rounded-[4px] border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.14]"
+                    >
+                      {soundEnabled ? <Volume2 className="h-2.5 w-2.5 text-amber-600 dark:text-amber-300" /> : <VolumeX className="h-2.5 w-2.5 text-slate-400" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void toggleFullscreen()}
+                      title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                      aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                      className="flex h-[16px] w-[16px] items-center justify-center rounded-[4px] border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.14]"
+                    >
+                      {isFullscreen ? <Minimize2 className="h-2.5 w-2.5" /> : <Maximize2 className="h-2.5 w-2.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancelDraw}
+                      title="Exit draw"
+                      aria-label="Exit draw"
+                      className="flex h-[16px] w-[16px] items-center justify-center rounded-[4px] border border-slate-300 bg-slate-100 text-slate-700 hover:bg-rose-100 hover:border-rose-400 hover:text-rose-700 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-rose-500/25 dark:hover:border-rose-400/40 dark:hover:text-rose-200"
+                    >
+                      <X className="h-2.5 w-2.5" />
                     </button>
                   </>
                 }
@@ -1038,6 +1096,21 @@ export default function App() {
               >
                 <Dices className="h-3.5 w-3.5" />
                 3D Wheel
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'roulette3d'}
+                disabled={spinning}
+                onClick={() => setMode('roulette3d')}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  mode === 'roulette3d'
+                    ? 'bg-amber-200/80 text-amber-900 dark:bg-amber-400/18 dark:text-amber-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                }`}
+              >
+                <CircleDot className="h-3.5 w-3.5" />
+                3D Roulette
               </button>
               <button
                 type="button"
