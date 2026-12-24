@@ -6,6 +6,7 @@ import {
   Maximize2,
   Minimize2,
   Moon,
+  Repeat,
   RotateCcw,
   SlidersHorizontal,
   Sun,
@@ -46,6 +47,7 @@ interface PersistedState {
   mode: AnimationMode;
   duration: DrawDuration;
   interactiveMode: boolean;
+  allowRepeat: boolean;
   soundEnabled: boolean;
   range: RangeConfig;
   theme: ThemeMode;
@@ -86,6 +88,7 @@ function loadInitialState(): PersistedState {
         mode: 'reel',
         duration: '10s',
         interactiveMode: false,
+        allowRepeat: false,
         soundEnabled: true,
         range: DEFAULT_RANGE,
         theme: 'dark',
@@ -108,6 +111,7 @@ function loadInitialState(): PersistedState {
         ? parsed.duration
         : '10s';
     const interactiveMode = typeof parsed.interactiveMode === 'boolean' ? parsed.interactiveMode : false;
+    const allowRepeat = typeof parsed.allowRepeat === 'boolean' ? parsed.allowRepeat : false;
     const soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
     const range: RangeConfig =
       parsed.range &&
@@ -117,7 +121,7 @@ function loadInitialState(): PersistedState {
         ? parsed.range
         : DEFAULT_RANGE;
     const theme: ThemeMode = parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : 'dark';
-    return { entries, history, mode, duration, interactiveMode, soundEnabled, range, theme };
+    return { entries, history, mode, duration, interactiveMode, allowRepeat, soundEnabled, range, theme };
   } catch {
     return {
       entries: DEFAULT_ENTRIES,
@@ -125,6 +129,7 @@ function loadInitialState(): PersistedState {
       mode: 'reel',
       duration: '10s',
       interactiveMode: false,
+      allowRepeat: false,
       soundEnabled: true,
       range: DEFAULT_RANGE,
       theme: 'dark',
@@ -155,6 +160,7 @@ export default function App() {
   const [mode, setMode] = useState<AnimationMode>(initial.mode);
   const [duration, setDuration] = useState<DrawDuration>(initial.duration);
   const [interactiveMode, setInteractiveMode] = useState<boolean>(initial.interactiveMode);
+  const [allowRepeat, setAllowRepeat] = useState<boolean>(initial.allowRepeat);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(initial.soundEnabled);
   const [theme, setTheme] = useState<ThemeMode>(initial.theme);
 
@@ -198,6 +204,7 @@ export default function App() {
         mode,
         duration,
         interactiveMode,
+        allowRepeat,
         soundEnabled,
         range,
         theme,
@@ -206,7 +213,7 @@ export default function App() {
     } catch {
       // Ignore quota errors gracefully
     }
-  }, [entries, history, mode, duration, interactiveMode, soundEnabled, range, theme]);
+  }, [entries, history, mode, duration, interactiveMode, allowRepeat, soundEnabled, range, theme]);
 
   useEffect(() => {
     soundEngine.setEnabled(soundEnabled);
@@ -234,8 +241,11 @@ export default function App() {
   );
 
   const eligibleEntries = useMemo(
-    () => entries.filter((e) => !e.excluded && inActiveRange(e) && !drawnEntryIds.has(e.id)),
-    [entries, drawnEntryIds, inActiveRange]
+    () =>
+      entries.filter(
+        (e) => !e.excluded && inActiveRange(e) && (allowRepeat || !drawnEntryIds.has(e.id))
+      ),
+    [entries, drawnEntryIds, inActiveRange, allowRepeat]
   );
 
   const eligibleEntryIds = useMemo(
@@ -244,9 +254,24 @@ export default function App() {
   );
 
   const excludedCount = useMemo(
-    () => entries.filter((e) => !drawnEntryIds.has(e.id) && (e.excluded || !inActiveRange(e))).length,
-    [entries, drawnEntryIds, inActiveRange]
+    () =>
+      entries.filter(
+        (e) => (allowRepeat || !drawnEntryIds.has(e.id)) && (e.excluded || !inActiveRange(e))
+      ).length,
+    [entries, drawnEntryIds, inActiveRange, allowRepeat]
   );
+
+  const toggleRepeatableMode = useCallback(() => {
+    setAllowRepeat((prev) => {
+      const next = !prev;
+      showNotice(
+        next
+          ? 'Repeatable Winners ON — previously drawn entries stay in the pool'
+          : 'No-Repeat Mode ON — drawn winners are removed from the pool'
+      );
+      return next;
+    });
+  }, [showNotice]);
 
   const handleApplyExclusionsToEntries = useCallback(
     (min: number, max: number) => {
@@ -607,7 +632,26 @@ export default function App() {
           </button>
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={spinning}
+            onClick={toggleRepeatableMode}
+            aria-pressed={allowRepeat}
+            title={
+              allowRepeat
+                ? `Repeatable Winners ON (${excludedCount} excluded)`
+                : 'Enable Repeatable Winners'
+            }
+            className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-50 whitespace-nowrap shrink-0 tabular-nums ${
+              allowRepeat
+                ? 'border-amber-500 bg-amber-400 text-[#090D16] shadow-[0_0_20px_rgba(245,185,66,0.45)] hover:bg-amber-300 dark:border-[#FFF24D] dark:bg-[#FFE600] dark:text-black'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1]'
+            }`}
+          >
+            <Repeat className="h-3.5 w-3.5 shrink-0" />
+            {allowRepeat ? `Repeatable ON · ${excludedCount} excluded` : 'No Repeat'}
+          </button>
           <button
             type="button"
             onClick={() => void toggleFullscreen()}
@@ -645,9 +689,20 @@ export default function App() {
             <span aria-hidden="true">·</span>
             <span>{history.length} drawn</span>
             <span aria-hidden="true">·</span>
-            <span>{excludedCount} excluded</span>
+            <span className={allowRepeat ? 'font-bold text-slate-950 dark:text-[#FFE600]' : ''}>
+              {excludedCount} excluded
+            </span>
             <span aria-hidden="true">·</span>
             <span>{entries.length} total</span>
+            {allowRepeat && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-[#FFE600]">
+                  <Repeat className="h-3.5 w-3.5" />
+                  Repeatable ON
+                </span>
+              </>
+            )}
             {range.enabled && (
               <>
                 <span aria-hidden="true">·</span>

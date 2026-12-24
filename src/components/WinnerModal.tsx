@@ -120,22 +120,22 @@ export function WinnerModal({
             </button>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-5 border-t border-slate-200 dark:border-white/[0.08] pt-5 text-xs text-slate-500 dark:text-slate-400">
-            <button
-              type="button"
-              onClick={onReturnToPool}
-              className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300 transition-colors hover:text-amber-700 dark:hover:text-amber-300 whitespace-nowrap"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Return to Pool
-            </button>
+          <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 border-t border-slate-200 dark:border-white/[0.08] pt-5">
             <button
               type="button"
               onClick={onExcludeAndRedraw}
-              className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300 transition-colors hover:text-rose-600 dark:hover:text-rose-300 whitespace-nowrap"
+              className="inline-flex min-h-[54px] flex-1 sm:flex-initial items-center justify-center gap-2.5 rounded-2xl border-2 border-rose-400/70 bg-rose-50 px-6 py-3 font-display text-base font-extrabold text-rose-800 shadow-sm transition-[transform,background-color,border-color,box-shadow] duration-150 hover:border-rose-500 hover:bg-rose-100 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 whitespace-nowrap dark:border-rose-400/45 dark:bg-rose-500/18 dark:text-rose-100 dark:hover:border-rose-300 dark:hover:bg-rose-500/28"
             >
-              <Ban className="h-3.5 w-3.5" />
+              <Ban className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-300" />
               Exclude Person{remainingCount > 0 ? ' & Redraw' : ''}
+            </button>
+            <button
+              type="button"
+              onClick={onReturnToPool}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-amber-700 whitespace-nowrap dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-amber-300"
+            >
+              <RotateCcw className="h-4 w-4 shrink-0" />
+              Return to Pool
             </button>
           </div>
         </div>
