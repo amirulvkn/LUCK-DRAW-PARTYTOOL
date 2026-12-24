@@ -87,7 +87,7 @@ function loadInitialState(): PersistedState {
       return {
         entries: DEFAULT_ENTRIES,
         history: [],
-        mode: 'reel',
+        mode: 'roulette3d',
         duration: '10s',
         interactiveMode: false,
         allowRepeat: false,
@@ -108,7 +108,7 @@ function loadInitialState(): PersistedState {
       parsed.mode === 'gridgroup' ||
       parsed.mode === 'knockout'
         ? parsed.mode
-        : 'reel';
+        : 'roulette3d';
     const duration: DrawDuration =
       parsed.duration === '10s' || parsed.duration === '15s' || parsed.duration === '20s'
         ? parsed.duration
@@ -129,7 +129,7 @@ function loadInitialState(): PersistedState {
     return {
       entries: DEFAULT_ENTRIES,
       history: [],
-      mode: 'reel',
+      mode: 'roulette3d',
       duration: '10s',
       interactiveMode: false,
       allowRepeat: false,
