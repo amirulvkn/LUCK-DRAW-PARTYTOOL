@@ -183,9 +183,26 @@ export default function App() {
   const [range, setRange] = useState<RangeConfig>(initial.range);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [spaceFlashNonce, setSpaceFlashNonce] = useState(0);
+  const [spaceFlashVisible, setSpaceFlashVisible] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const noticeTimerRef = useRef<number>(0);
+  const spaceFlashTimerRef = useRef<number>(0);
+
+  const flashSpaceOverlay = useCallback(() => {
+    setSpaceFlashNonce((n) => n + 1);
+    setSpaceFlashVisible(true);
+    window.clearTimeout(spaceFlashTimerRef.current);
+    spaceFlashTimerRef.current = window.setTimeout(() => setSpaceFlashVisible(false), 720);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(noticeTimerRef.current);
+      window.clearTimeout(spaceFlashTimerRef.current);
+    };
+  }, []);
 
   const showNotice = useCallback((msg: string) => {
     setNotice(msg);
@@ -379,7 +396,8 @@ export default function App() {
 
   const triggerInteractiveSpace = useCallback(() => {
     setSpaceNonce((n) => n + 1);
-  }, []);
+    flashSpaceOverlay();
+  }, [flashSpaceOverlay]);
 
   const handleToggleExclude = useCallback(
     (id: string) => {
@@ -515,9 +533,15 @@ export default function App() {
           return;
         }
         if (revealedWinner) {
-          if (eligibleEntries.length > 0) startDraw();
-          else setRevealedWinner(null);
+          if (eligibleEntries.length > 0) {
+            flashSpaceOverlay();
+            startDraw();
+          } else {
+            flashSpaceOverlay();
+            setRevealedWinner(null);
+          }
         } else {
+          flashSpaceOverlay();
           startDraw();
         }
       } else if (e.key.toLowerCase() === 'f') {
@@ -543,6 +567,7 @@ export default function App() {
     cancelDraw,
     toggleFullscreen,
     triggerInteractiveSpace,
+    flashSpaceOverlay,
   ]);
 
   const recentWinners = useMemo(() => [...history].slice(-4).reverse(), [history]);
@@ -1291,6 +1316,26 @@ export default function App() {
         range={range}
         onClose={() => setPrintOpen(false)}
       />
+
+      {/* Zero-space low-opacity Spacebar press overlay (bottom half only) */}
+      {spaceFlashVisible && (
+        <div
+          key={spaceFlashNonce}
+          aria-hidden="true"
+          className="print:hidden pointer-events-none fixed inset-x-0 bottom-0 z-50 flex h-1/2 items-end justify-center overflow-hidden"
+        >
+          <div className="space-overlay-wash absolute inset-0" />
+          <div className="space-overlay-ripple absolute bottom-[-22%] left-1/2 h-[88%] w-[84%] max-w-4xl rounded-full border-2 border-amber-500/40 dark:border-[#FFE600]/45" />
+          <div className="space-overlay-key relative mb-[9%] flex flex-col items-center gap-2">
+            <div className="flex h-16 min-w-[230px] sm:h-20 sm:min-w-[320px] items-center justify-center rounded-2xl border-2 border-amber-600/40 bg-amber-400/20 px-10 shadow-[0_0_48px_rgba(245,158,11,0.26)] dark:border-[#FFE600]/45 dark:bg-[#FFE600]/12 dark:shadow-[0_0_56px_rgba(255,230,0,0.26)]">
+              <span className="font-mono text-xl sm:text-2xl font-extrabold tracking-[0.28em] text-amber-950/75 dark:text-[#FFE600]/85">
+                SPACE
+              </span>
+            </div>
+            <div className="h-1 w-24 rounded-full bg-amber-600/35 dark:bg-[#FFE600]/40" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
