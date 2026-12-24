@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, FastForward, Pause, Play, Trophy } from 'lucide-react';
 import { CATEGORY_STYLE, type Entry } from '../types/draw';
 import { soundEngine } from '../utils/sound';
+import { randomFinalExtraSteps } from '../utils/random';
 
 interface GridGroupSweepProps {
   eligible: Entry[];
@@ -322,6 +323,21 @@ export function GridGroupSweep({
         running = false;
         if (finalInterval) window.clearInterval(finalInterval);
         if (cancelledRef.current) return;
+
+        if (!prefersReduced) {
+          const extraSteps = randomFinalExtraSteps();
+          for (let i = 0; i < extraSteps; i += 1) {
+            if (cancelledRef.current) return;
+            beat += 1;
+            const active = pool[beat % pool.length];
+            finalActiveIdRef.current = active.id;
+            setSweepIds(new Set([active.id]));
+            soundEngine.playDuelTick(beat % 2 === 1);
+            const delay = Math.round(75 + Math.pow(i / Math.max(1, extraSteps - 1), 2.0) * 290);
+            await sleepPlain(delay);
+          }
+          if (cancelledRef.current) return;
+        }
 
         const chosen = pool.find((e) => e.id === finalActiveIdRef.current) ?? first;
         const losers = pool.filter((e) => e.id !== chosen.id);

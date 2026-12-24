@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATEGORY_STYLE, type Entry } from '../types/draw';
 import { soundEngine } from '../utils/sound';
+import { randomFinalExtraSteps, randomIntInclusive } from '../utils/random';
 
 interface GridSweepProps {
   eligible: Entry[];
@@ -61,13 +62,17 @@ export function GridSweep({
       let timerId = 0;
       let stopping = false;
       let slowStep = 0;
-      const slowDelays = [95, 130, 170, 220, 285, 360];
-      let lastEntry: Entry = eligible[Math.floor(Math.random() * eligible.length)];
+      let slowDelays: number[] = [];
+      let lastEntry: Entry = eligible[randomIntInclusive(0, eligible.length - 1)];
 
       stopTriggerRef.current = () => {
         if (stopping) return;
         stopping = true;
         slowStep = 0;
+        const count = randomFinalExtraSteps();
+        slowDelays = Array.from({ length: count }, (_, i) =>
+          Math.round(75 + Math.pow(i / Math.max(1, count - 1), 2.1) * 310)
+        );
       };
 
       if (prefersReduced) {
@@ -84,7 +89,7 @@ export function GridSweep({
 
       const hop = () => {
         if (cancelled) return;
-        const startPick = Math.floor(Math.random() * eligible.length);
+        const startPick = randomIntInclusive(0, eligible.length - 1);
         let nextEntry = eligible[startPick];
         if (eligible.length > 1 && nextEntry.id === lastEntry.id) {
           nextEntry = eligible[(startPick + 1) % eligible.length];

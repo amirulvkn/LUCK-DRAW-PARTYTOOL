@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Trophy } from 'lucide-react';
 import { CATEGORY_STYLE, type Entry } from '../types/draw';
 import { soundEngine } from '../utils/sound';
+import { randomFinalExtraSteps } from '../utils/random';
 
 interface RouletteWheelProps {
   eligible: Entry[];
@@ -226,7 +227,7 @@ export function RouletteWheel({
         let stopStart = 0;
         let stopTarget = 0;
         let stopStartTime = 0;
-        const stopDuration = 1400;
+        let stopDuration = 1400;
         const cruiseSpeed = 8.2; // icons/sec
 
         waitForStop('Crown Winner', () => {
@@ -234,7 +235,8 @@ export function RouletteWheel({
           stopping = true;
           stopStart = pos;
           stopStartTime = performance.now();
-          const extra = 5 + Math.floor(Math.random() * 4);
+          const extra = randomFinalExtraSteps();
+          stopDuration = 1000 + extra * 110;
           stopTarget = Math.ceil(pos) + extra;
         });
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORY_STYLE, type Entry } from '../types/draw';
 import { soundEngine } from '../utils/sound';
+import { randomFinalExtraSteps } from '../utils/random';
 
 interface SpotlightReelProps {
   eligible: Entry[];
@@ -142,7 +143,7 @@ export function SpotlightReel({
       let stopStartPos = 0;
       let stopTargetPos = 0;
       let stopStartTime = 0;
-      const stopDurationMs = 1400;
+      let stopDurationMs = 1400;
       const cruiseSpeedPxPerSec = 1080;
 
       stopTriggerRef.current = () => {
@@ -150,7 +151,8 @@ export function SpotlightReel({
         stopping = true;
         stopStartPos = pos;
         stopStartTime = performance.now();
-        const extraCards = 5 + Math.floor(Math.random() * 2);
+        const extraCards = randomFinalExtraSteps();
+        stopDurationMs = 950 + extraCards * 110;
         const targetAbsIdx = Math.ceil(pos / STEP_PX) + extraCards;
         stopTargetPos = targetAbsIdx * STEP_PX;
       };
